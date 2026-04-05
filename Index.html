@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI CV Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- =========================
+🎨 SECTION 1: STYLES (UI DESIGN)
+Defines layout, fonts, colors, and templates
+========================= -->
+<style>
+body {
+    margin:0;
+    font-family: 'Inter', sans-serif;
+    background:#f3f4f6;
+}
+
+/* Top Toolbar */
+.toolbar {
+    display:flex;
+    gap:10px;
+    padding:10px;
+    background:#fff;
+    border-bottom:1px solid #ddd;
+    position:sticky;
+    top:0;
+}
+
+/* Buttons */
+button, select {
+    padding:6px 10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    cursor:pointer;
+}
+
+/* Layout */
+.container {
+    display:flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width:250px;
+    background:#111827;
+    color:white;
+    padding:20px;
+    min-height:100vh;
+}
+
+/* Resume Page */
+.page {
+    width:794px; /* A4 width */
+    min-height:1123px;
+    background:white;
+    margin:30px auto;
+    padding:40px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+/* Editable Area */
+.editor {
+    outline:none;
+}
+
+/* Templates */
+.faang h1 { color:#111; }
+.modern h1 { color:#4f46e5; }
+.minimal { font-family: Arial; }
+
+/* Score box */
+.score {
+    margin-top:20px;
+    padding:10px;
+    background:#1f2937;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+🧰 SECTION 2: TOOLBAR (USER CONTROLS)
+Text formatting + AI + Export
+========================= -->
+<div class="toolbar">
+    <button onclick="format('bold')">Bold</button>
+    <button onclick="format('italic')">Italic</button>
+
+    <select onchange="format('formatBlock', this.value)">
+        <option value="P">Paragraph</option>
+        <option value="H1">Heading</option>
+        <option value="H2">Subheading</option>
+    </select>
+
+    <button onclick="aiImprove()">🤖 Improve</button>
+    <button onclick="startSpeech()">🎤 Speak</button>
+    <button onclick="exportPDF()">📄 Export</button>
+
+    <select onchange="changeTemplate(this.value)">
+        <option value="faang">FAANG</option>
+        <option value="modern">Modern</option>
+        <option value="minimal">Minimal</option>
+    </select>
+</div>
+
+<div class="container">
+
+<!-- =========================
+📊 SECTION 3: SIDEBAR
+Save, load, scoring system
+========================= -->
+<div class="sidebar">
+    <h3>🚀 CV Tools</h3>
+
+    <button onclick="saveData()">💾 Save</button>
+    <button onclick="loadData()">Load</button>
+    <button onclick="analyze()">Score Resume</button>
+
+    <div class="score" id="scoreBox">
+        Score: --
+    </div>
+
+    <div id="micStatus"></div>
+</div>
+
+<!-- =========================
+📄 SECTION 4: RESUME EDITOR
+Main editable CV area
+========================= -->
+<div class="page faang" id="page">
+<div id="editor" class="editor" contenteditable="true">
+
+<h1>Your Name</h1>
+<p>Email | Phone | LinkedIn</p>
+
+<h2>Summary</h2>
+<p>I worked on improving product features and helped team growth.</p>
+
+<h2>Experience</h2>
+<p><b>Company</b> — Role</p>
+<p>I worked on product and made improvements.</p>
+
+<h2>Skills</h2>
+<p>Product | AI | Data</p>
+
+</div>
+</div>
+
+</div>
+
+<!-- =========================
+📦 SECTION 5: PDF LIBRARY
+Used to export resume as PDF
+========================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+
+<!-- =========================
+✏️ SECTION 6: TEXT FORMATTING
+Applies bold, italic, headings
+========================= -->
+function format(cmd, val=null){
+    document.execCommand(cmd,false,val);
+}
+
+<!-- =========================
+💾 SECTION 7: LOCAL STORAGE
+Save & load resume from browser
+========================= -->
+function saveData(){
+    localStorage.setItem("cv", document.getElementById("editor").innerHTML);
+    alert("Saved!");
+}
+
+function loadData(){
+    let data = localStorage.getItem("cv");
+    if(data) document.getElementById("editor").innerHTML = data;
+}
+
+<!-- =========================
+🎨 SECTION 8: TEMPLATE SWITCH
+Change CV style instantly
+========================= -->
+function changeTemplate(t){
+    document.getElementById("page").className = "page " + t;
+}
+
+<!-- =========================
+📄 SECTION 9: EXPORT PDF
+Downloads CV as PDF
+========================= -->
+function exportPDF(){
+    html2pdf().from(document.getElementById("page")).save();
+}
+
+<!-- =========================
+🤖 SECTION 10: MOCK AI IMPROVE
+Simulates AI rewriting using rules
+========================= -->
+function aiImprove(){
+
+    let editor = document.getElementById("editor");
+    let text = editor.innerHTML;
+
+    let replacements = [
+        {from:/worked on/gi, to:"Spearheaded"},
+        {from:/made/gi, to:"Engineered"},
+        {from:/helped/gi, to:"Orchestrated"},
+        {from:/improved/gi, to:"Optimized"},
+        {from:/fixed/gi, to:"Resolved"}
+    ];
+
+    replacements.forEach(r => {
+        text = text.replace(r.from, r.to);
+    });
+
+    if(!text.match(/%/)){
+        text += "<p style='color:red;'>⚠ Add measurable impact (%)</p>";
+    }
+
+    editor.innerHTML = text;
+}
+
+<!-- =========================
+📊 SECTION 11: RESUME SCORING
+Simple heuristic scoring engine
+========================= -->
+function analyze(){
+    let text = document.getElementById("editor").innerText;
+    let score = 0;
+
+    if(text.match(/%/)) score+=30;
+    if(text.match(/AI|LLM|RAG|MCP/i)) score+=30;
+    if(text.match(/Spearheaded|Engineered/)) score+=20;
+    if(text.length > 400) score+=20;
+
+    document.getElementById("scoreBox").innerText = "Score: " + score + "/100";
+}
+
+<!-- =========================
+🎤 SECTION 12: SPEECH TO TEXT
+Voice typing feature
+========================= -->
+let recognition;
+let isListening = false;
+
+function startSpeech(){
+
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Use Chrome for speech feature");
+        return;
+    }
+
+    if (!recognition) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = true;
+
+        recognition.onresult = function(event){
+            let transcript = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            insertText(transcript);
+        };
+    }
+
+    if(!isListening){
+        recognition.start();
+        isListening = true;
+        document.getElementById("micStatus").innerText = "🎤 Listening...";
+    } else {
+        recognition.stop();
+        isListening = false;
+        document.getElementById("micStatus").innerText = "Stopped";
+    }
+}
+
+function insertText(text){
+    let sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    let range = sel.getRangeAt(0);
+    range.insertNode(document.createTextNode(text));
+}
+
+<!-- =========================
+🚀 SECTION 13: AUTO LOAD
+Loads saved resume on open
+========================= -->
+window.onload = loadData;
+
+</script>
+
+</body>
+</html>
